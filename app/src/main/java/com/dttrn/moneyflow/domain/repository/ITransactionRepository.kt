@@ -11,6 +11,10 @@ interface ITransactionRepository {
     fun getTotalSpentByMonth(yearMonth: Int, type: TransactionType): Flow<Long>
     fun getTodaySpent(): Flow<Long>
     fun getWeekSpent(): Flow<Long>
+    /** Returns list of (yearMonth, totalAmount) for last N months */
+    suspend fun getMonthlySummary(type: TransactionType, monthsBack: Int): List<Pair<Int, Long>>
+    /** Returns list of (categoryId, totalAmount) for a given month */
+    suspend fun getCategoryBreakdown(yearMonth: Int, type: TransactionType): List<Pair<Long?, Long>>
     suspend fun addTransaction(transaction: Transaction): Long
     suspend fun deleteTransaction(id: Long)
 }

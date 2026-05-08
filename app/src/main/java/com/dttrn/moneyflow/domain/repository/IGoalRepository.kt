@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface IGoalRepository {
     fun getActiveGoals(): Flow<List<FinancialGoal>>
+    fun getCompletedGoals(): Flow<List<FinancialGoal>>
     fun getGoalById(id: Long): Flow<FinancialGoal?>
     suspend fun addGoal(goal: FinancialGoal): Long
     suspend fun updateGoal(goal: FinancialGoal)

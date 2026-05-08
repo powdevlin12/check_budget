@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -55,8 +56,8 @@ fun HomeScreen(
                 )
 
                 Column(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
                     Spacer(Modifier.height(4.dp))
 
@@ -74,22 +75,30 @@ fun HomeScreen(
                     }
 
                     // Bottom spacing for FAB
-                    Spacer(Modifier.height(80.dp))
+                    Spacer(Modifier.height(96.dp))
                 }
             }
         }
 
         // FAB
-        ExtendedFloatingActionButton(
+        FloatingActionButton(
             onClick = { showAddTransaction = true },
             modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 24.dp),
+                .align(Alignment.BottomEnd)
+                .padding(end = 20.dp, bottom = 120.dp),
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
-            icon = { Icon(Icons.Default.Add, contentDescription = "Thêm") },
-            text = { Text("Ghi giao dịch") }
-        )
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+                Text("Ghi giao dịch", fontWeight = FontWeight.SemiBold)
+            }
+        }
     }
 
     // Add transaction bottom sheet
@@ -114,10 +123,16 @@ private fun HomeHeroCard(
     weekSpent: Long,
     onSettingsClick: () -> Unit
 ) {
-    val gradientBrush = Brush.verticalGradient(
-        colors = listOf(
-            MaterialTheme.colorScheme.primary,
-            MaterialTheme.colorScheme.primaryContainer
+    val isDark = androidx.compose.foundation.isSystemInDarkTheme()
+    val gradientBrush = Brush.linearGradient(
+        colors = if (isDark) listOf(
+            Color(0xFF004F4F),
+            Color(0xFF002E4A),
+            Color(0xFF001A33)
+        ) else listOf(
+            Color(0xFF006A6A),
+            Color(0xFF00547A),
+            Color(0xFF004060)
         )
     )
 
@@ -126,7 +141,7 @@ private fun HomeHeroCard(
             .fillMaxWidth()
             .background(gradientBrush)
             .statusBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 20.dp)
+            .padding(horizontal = 24.dp, vertical = 24.dp)
     ) {
         Column {
             // Month + settings row
@@ -135,29 +150,47 @@ private fun HomeHeroCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = monthLabel,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
-                )
-                IconButton(onClick = onSettingsClick) {
+                Column {
+                    Text(
+                        text = "Tổng quan",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color.White.copy(alpha = 0.6f),
+                        letterSpacing = 1.sp
+                    )
+                    Text(
+                        text = monthLabel,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color.White,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.15f))
+                        .clickable(onClick = onSettingsClick),
+                    contentAlignment = Alignment.Center
+                ) {
                     Icon(
                         Icons.Default.Settings,
                         contentDescription = "Settings",
-                        tint = MaterialTheme.colorScheme.onPrimary
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(24.dp))
 
             // Spendable amount
             Text(
                 text = "💰 Còn lại để tiêu",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f)
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.White.copy(alpha = 0.7f),
+                letterSpacing = 0.5.sp
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
 
             // Animated spendable amount
             AnimatedSpendableAmount(amount = spendableAmount)
@@ -166,15 +199,15 @@ private fun HomeHeroCard(
             Text(
                 text = "sau khi trừ tất cả cam kết",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.6f)
+                color = Color.White.copy(alpha = 0.5f)
             )
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(28.dp))
 
-            // Today / Week mini stats
-            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                SpendMiniStat(label = "Hôm nay", amount = todaySpent)
-                SpendMiniStat(label = "Tuần này", amount = weekSpent)
+            // Today / Week mini stats in glass chips
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SpendMiniStat(label = "Hôm nay", amount = todaySpent, modifier = Modifier.weight(1f))
+                SpendMiniStat(label = "Tuần này", amount = weekSpent, modifier = Modifier.weight(1f))
             }
         }
     }
@@ -189,26 +222,33 @@ private fun AnimatedSpendableAmount(amount: Long) {
     )
     MoneyText(
         amount = animatedAmount.toLong(),
-        style = MaterialTheme.typography.displaySmall,
-        color = if (amount >= 0) MaterialTheme.colorScheme.onPrimary
-        else MaterialTheme.colorScheme.errorContainer
+        style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold),
+        color = if (amount >= 0) Color.White else Color(0xFFFFB4AB)
     )
 }
 
 @Composable
-private fun SpendMiniStat(label: String, amount: Long) {
-    Column {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.65f)
-        )
-        MoneyText(
-            amount = amount,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onPrimary,
-            showSign = false
-        )
+private fun SpendMiniStat(label: String, amount: Long, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color.White.copy(alpha = 0.12f))
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+    ) {
+        Column {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White.copy(alpha = 0.65f)
+            )
+            Spacer(Modifier.height(4.dp))
+            MoneyText(
+                amount = amount,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = Color.White,
+                showSign = false
+            )
+        }
     }
 }
 
@@ -229,17 +269,28 @@ private fun FundProgressSection(
             Text(
                 "Quỹ ngân sách",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Bold
             )
-            TextButton(onClick = onViewAll) { Text("Xem tất cả") }
+            TextButton(
+                onClick = onViewAll,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+            ) {
+                Text(
+                    "Xem tất cả →",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
         }
 
         Spacer(Modifier.height(8.dp))
 
-        // Show top 3 funds sorted by highest usage
-        funds.take(3).forEach { fp ->
-            FundProgressRow(fp = fp)
-            Spacer(Modifier.height(8.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Show top 3 funds sorted by highest usage
+            funds.take(3).forEach { fp ->
+                FundProgressRow(fp = fp)
+            }
         }
     }
 }
@@ -265,39 +316,64 @@ fun FundProgressRow(fp: FundProgress) {
     )
     val xOffset = if (fp.statusColor == FundStatusColor.EXCEEDED) shakeOffset.dp else 0.dp
 
-    Card(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
             .offset(x = xOffset),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+        tonalElevation = 1.dp
     ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(fp.fund.icon, fontSize = 20.sp)
-                    Spacer(Modifier.width(8.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(statusColor.copy(alpha = 0.15f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(fp.fund.icon, fontSize = 20.sp)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            fp.fund.name,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            "${fp.fund.percentage.toInt()}% thu nhập",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = statusColor.copy(alpha = 0.12f)
+                ) {
                     Text(
-                        fp.fund.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        text = "${(fp.progressRatio * 100).toInt()}%",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = statusColor,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
-                Text(
-                    text = "${(fp.progressRatio * 100).toInt()}%",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = statusColor,
-                    fontWeight = FontWeight.Bold
-                )
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(12.dp))
 
             // Animated progress bar
             val animatedProgress by animateFloatAsState(
@@ -305,31 +381,45 @@ fun FundProgressRow(fp: FundProgress) {
                 animationSpec = tween(600, easing = FastOutSlowInEasing),
                 label = "progress_${fp.fund.id}"
             )
-            LinearProgressIndicator(
-                progress = { animatedProgress },
-                modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)),
-                color = statusColor,
-                trackColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(animatedProgress)
+                        .height(8.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(
+                            Brush.horizontalGradient(
+                                colors = listOf(statusColor.copy(alpha = 0.7f), statusColor)
+                            )
+                        )
+                )
+            }
 
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
 
-            // Spent / Allocated
+            // Spent / Remaining
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Đã dùng: ${formatMoney(fp.fund.spentAmount)} ₫",
-                    style = MaterialTheme.typography.bodySmall,
+                    text = "Chi: ${formatMoney(fp.fund.spentAmount)} ₫",
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 val remaining = fp.fund.allocatedAmount - fp.fund.spentAmount
                 Text(
                     text = if (remaining >= 0) "Còn: ${formatMoney(remaining)} ₫"
                     else "Vượt: ${formatMoney(-remaining)} ₫",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (remaining >= 0) MaterialTheme.colorScheme.onSurfaceVariant else FundExceeded
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (remaining >= 0) MaterialTheme.colorScheme.onSurfaceVariant else FundExceeded,
+                    fontWeight = if (remaining < 0) FontWeight.SemiBold else FontWeight.Normal
                 )
             }
         }
@@ -343,23 +433,25 @@ fun FundProgressRow(fp: FundProgress) {
 private fun UpcomingPaymentsSection(payments: List<UpcomingPayment>) {
     Column {
         Text(
-            "📅 Chi cố định sắp tới",
+            "Chi cố định sắp tới",
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.Bold
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
 
-        Card(
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+            tonalElevation = 1.dp,
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.padding(4.dp)) {
+            Column(modifier = Modifier.padding(vertical = 4.dp)) {
                 payments.take(5).forEachIndexed { index, payment ->
                     UpcomingPaymentRow(payment = payment)
                     if (index < payments.size - 1 && index < 4) {
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
+                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f)
                         )
                     }
                 }
@@ -370,21 +462,25 @@ private fun UpcomingPaymentsSection(payments: List<UpcomingPayment>) {
 
 @Composable
 private fun UpcomingPaymentRow(payment: UpcomingPayment) {
+    val isUrgent = payment.daysUntilDue <= 2
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f)
+        ) {
             // Days until indicator
             Box(
                 modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(12.dp))
                     .background(
-                        if (payment.daysUntilDue <= 2) MaterialTheme.colorScheme.errorContainer
+                        if (isUrgent) MaterialTheme.colorScheme.errorContainer
                         else MaterialTheme.colorScheme.primaryContainer
                     ),
                 contentAlignment = Alignment.Center
@@ -392,8 +488,8 @@ private fun UpcomingPaymentRow(payment: UpcomingPayment) {
                 Text(
                     text = if (payment.daysUntilDue == 0) "HN" else "${payment.daysUntilDue}d",
                     style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = if (payment.daysUntilDue <= 2) MaterialTheme.colorScheme.onErrorContainer
+                    fontWeight = FontWeight.ExtraBold,
+                    color = if (isUrgent) MaterialTheme.colorScheme.onErrorContainer
                     else MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
@@ -402,7 +498,9 @@ private fun UpcomingPaymentRow(payment: UpcomingPayment) {
                 Text(
                     payment.name,
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     "Ngày ${payment.paymentDay} hàng tháng",
@@ -413,8 +511,8 @@ private fun UpcomingPaymentRow(payment: UpcomingPayment) {
         }
         MoneyText(
             amount = payment.amount,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.error
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+            color = if (isUrgent) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.error
         )
     }
 }

@@ -12,10 +12,17 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.dttrn.moneyflow.presentation.screen.calendar.CalendarScreen
 import com.dttrn.moneyflow.presentation.screen.funds.FundDetailScreen
 import com.dttrn.moneyflow.presentation.screen.funds.FundsScreen
+import com.dttrn.moneyflow.presentation.screen.goals.GoalsScreen
 import com.dttrn.moneyflow.presentation.screen.home.HomeScreen
+import com.dttrn.moneyflow.presentation.screen.more.MoreScreen
 import com.dttrn.moneyflow.presentation.screen.onboarding.OnboardingScreen
+import com.dttrn.moneyflow.presentation.screen.reports.ReportsScreen
+import com.dttrn.moneyflow.presentation.screen.settings.SettingsScreen
+import com.dttrn.moneyflow.presentation.screen.subscriptions.SubscriptionsScreen
+import com.dttrn.moneyflow.presentation.screen.wallet.WalletsScreen
 
 @Composable
 private fun PlaceholderScreen(name: String) {
@@ -87,7 +94,9 @@ fun MoneyFlowNavHost(
             startDestination = startDestination,
             modifier = Modifier
         ) {
-            // ── Onboarding ──
+            // ──────────────────────────────
+            //  Onboarding
+            // ──────────────────────────────
             composable(Screen.OnboardingIncome.route) {
                 OnboardingScreen(
                     onOnboardingComplete = {
@@ -98,19 +107,19 @@ fun MoneyFlowNavHost(
                 )
             }
 
-            // ── Home ──
+            // ──────────────────────────────
+            //  Home
+            // ──────────────────────────────
             composable(Screen.Home.route) {
                 HomeScreen(
-                    onNavigateToFunds = {
-                        navController.navigate(Screen.Funds.route)
-                    },
-                    onNavigateToSettings = {
-                        navController.navigate(Screen.Settings.route)
-                    }
+                    onNavigateToFunds = { navController.navigate(Screen.Funds.route) },
+                    onNavigateToSettings = { navController.navigate(Screen.Settings.route) }
                 )
             }
 
-            // ── Funds ──
+            // ──────────────────────────────
+            //  Funds
+            // ──────────────────────────────
             composable(Screen.Funds.route) {
                 FundsScreen(
                     onFundClick = { fundId ->
@@ -119,35 +128,60 @@ fun MoneyFlowNavHost(
                 )
             }
 
-            composable(Screen.FundDetail.route) { _ ->
-                FundDetailScreen(
-                    onBack = { navController.popBackStack() }
+            composable(Screen.FundDetail.route) {
+                FundDetailScreen(onBack = { navController.popBackStack() })
+            }
+
+            // ──────────────────────────────
+            //  Reports (Sprint 5)
+            // ──────────────────────────────
+            composable(Screen.Reports.route) {
+                ReportsScreen()
+            }
+
+            // ──────────────────────────────
+            //  Goals (Sprint 4)
+            // ──────────────────────────────
+            composable(Screen.Goals.route) {
+                GoalsScreen(onGoalClick = { /* GoalDetail – Sprint 5 */ })
+            }
+
+            // ──────────────────────────────
+            //  More (Sprint 4)
+            // ──────────────────────────────
+            composable(Screen.More.route) {
+                MoreScreen(
+                    onNavigateToWallets = { navController.navigate(Screen.Wallets.route) },
+                    onNavigateToSubscriptions = { navController.navigate(Screen.Subscriptions.route) },
+                    onNavigateToCalendar = { navController.navigate(Screen.Calendar.route) },
+                    onNavigateToCategories = { navController.navigate(Screen.Settings.route) },
+                    onNavigateToRecurring = { navController.navigate(Screen.Settings.route) },
+                    onNavigateToSettings = { navController.navigate(Screen.Settings.route) }
                 )
             }
 
-            // ── Reports (Sprint 5) ──
-            composable(Screen.Reports.route) {
-                PlaceholderScreen("📊 Báo cáo – Sprint 5")
+            // ──────────────────────────────
+            //  Wallets (Sprint 4)
+            // ──────────────────────────────
+            composable(Screen.Wallets.route) {
+                WalletsScreen(onBack = { navController.popBackStack() })
             }
 
-            // ── Goals (Sprint 4) ──
-            composable(Screen.Goals.route) {
-                PlaceholderScreen("🎯 Mục tiêu – Sprint 4")
-            }
-
-            // ── More (Sprint 4) ──
-            composable(Screen.More.route) {
-                PlaceholderScreen("⋯ Thêm – Sprint 4")
-            }
-
-            // ── Other detail screens ──
+            // ──────────────────────────────
+            //  Placeholders (Sprint 5+)
+            // ──────────────────────────────
             composable(Screen.AddTransaction.route) {
                 PlaceholderScreen("➕ Thêm giao dịch")
             }
-            composable(Screen.Wallets.route) { PlaceholderScreen("🏦 Ví – Sprint 4") }
-            composable(Screen.Subscriptions.route) { PlaceholderScreen("🔔 Subscriptions – Sprint 5") }
-            composable(Screen.Calendar.route) { PlaceholderScreen("📅 Lịch – Sprint 6") }
-            composable(Screen.Settings.route) { PlaceholderScreen("⚙️ Cài đặt – Sprint 6") }
+            composable(Screen.Subscriptions.route) {
+                SubscriptionsScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Screen.Calendar.route) {
+                CalendarScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Screen.Settings.route) {
+                SettingsScreen(onBack = { navController.popBackStack() })
+            }
         }
     }
 }

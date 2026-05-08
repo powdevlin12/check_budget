@@ -17,6 +17,9 @@ class GoalRepositoryImpl @Inject constructor(
     override fun getActiveGoals(): Flow<List<FinancialGoal>> =
         dao.getActiveGoals().map { list -> list.map { it.toDomain() } }
 
+    override fun getCompletedGoals(): Flow<List<FinancialGoal>> =
+        dao.getCompletedGoals().map { list -> list.map { it.toDomain() } }
+
     override fun getGoalById(id: Long): Flow<FinancialGoal?> =
         dao.getGoalById(id).map { it?.toDomain() }
 

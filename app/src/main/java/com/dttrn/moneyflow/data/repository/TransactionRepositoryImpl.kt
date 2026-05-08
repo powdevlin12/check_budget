@@ -54,6 +54,24 @@ class TransactionRepositoryImpl @Inject constructor(
 
     override suspend fun deleteTransaction(id: Long) = dao.delete(id)
 
+    override suspend fun getMonthlySummary(type: TransactionType, monthsBack: Int): List<Pair<Int, Long>> {
+        val results = mutableListOf<Pair<Int, Long>>()
+        val cal = Calendar.getInstance()
+        repeat(monthsBack) {
+            val ym = cal.get(Calendar.YEAR) * 100 + (cal.get(Calendar.MONTH) + 1)
+            val ymStr = ym.toString()
+            val total = dao.getTotalByTypeAndMonthOnce(type.name, ymStr)
+            results.add(0, Pair(ym, total)) // prepend so oldest first
+            cal.add(Calendar.MONTH, -1)
+        }
+        return results
+    }
+
+    override suspend fun getCategoryBreakdown(yearMonth: Int, type: TransactionType): List<Pair<Long?, Long>> =
+        dao.getCategoryBreakdown(type.name, yearMonth.toString())
+            .map { Pair(it.categoryId, it.total) }
+
+
     private fun TransactionEntity.toDomain() = Transaction(
         id = id,
         amount = amount,

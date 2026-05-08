@@ -41,6 +41,24 @@ interface TransactionDao {
     """)
     fun getWeekSpent(startOfWeek: Long, endOfWeek: Long): Flow<Long>
 
+
+    @Query("""
+        SELECT COALESCE(SUM(amount), 0) FROM transactions 
+        WHERE type = :type 
+        AND strftime('%Y%m', date/1000, 'unixepoch') = :yearMonth
+    """)
+    suspend fun getTotalByTypeAndMonthOnce(type: String, yearMonth: String): Long
+
+    @Query("""
+        SELECT categoryId, COALESCE(SUM(amount), 0) as total
+        FROM transactions 
+        WHERE type = :type 
+        AND strftime('%Y%m', date/1000, 'unixepoch') = :yearMonth
+        GROUP BY categoryId
+        ORDER BY total DESC
+    """)
+    suspend fun getCategoryBreakdown(type: String, yearMonth: String): List<CategoryAmountRow>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: TransactionEntity): Long
 
