@@ -12,15 +12,18 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.dttrn.moneyflow.presentation.screen.funds.FundDetailScreen
+import com.dttrn.moneyflow.presentation.screen.funds.FundsScreen
+import com.dttrn.moneyflow.presentation.screen.home.HomeScreen
+import com.dttrn.moneyflow.presentation.screen.onboarding.OnboardingScreen
 
-// Placeholder screens – will be implemented in Sprint 2 & 3
-@androidx.compose.runtime.Composable
+@Composable
 private fun PlaceholderScreen(name: String) {
     androidx.compose.foundation.layout.Box(
         modifier = Modifier,
         contentAlignment = androidx.compose.ui.Alignment.Center
     ) {
-        androidx.compose.material3.Text(text = name)
+        Text(text = name)
     }
 }
 
@@ -78,52 +81,73 @@ fun MoneyFlowNavHost(
                 }
             }
         }
-    ) { innerPadding ->
+    ) { _ ->
         NavHost(
             navController = navController,
             startDestination = startDestination,
             modifier = Modifier
         ) {
-            // Onboarding
+            // ── Onboarding ──
             composable(Screen.OnboardingIncome.route) {
-                PlaceholderScreen("Onboarding – Thu nhập") // Sprint 2
-            }
-            composable(Screen.OnboardingFixedExpense.route) {
-                PlaceholderScreen("Onboarding – Chi cố định") // Sprint 2
-            }
-            composable(Screen.OnboardingFunds.route) {
-                PlaceholderScreen("Onboarding – Quỹ") // Sprint 2
+                OnboardingScreen(
+                    onOnboardingComplete = {
+                        navController.navigate(Screen.Home.route) {
+                            popUpTo(Screen.OnboardingIncome.route) { inclusive = true }
+                        }
+                    }
+                )
             }
 
-            // Main screens
+            // ── Home ──
             composable(Screen.Home.route) {
-                PlaceholderScreen("🏠 Home") // Sprint 3
-            }
-            composable(Screen.Funds.route) {
-                PlaceholderScreen("💰 Quỹ ngân sách") // Sprint 3
-            }
-            composable(Screen.Reports.route) {
-                PlaceholderScreen("📊 Báo cáo") // Sprint 5
-            }
-            composable(Screen.Goals.route) {
-                PlaceholderScreen("🎯 Mục tiêu") // Sprint 4
-            }
-            composable(Screen.More.route) {
-                PlaceholderScreen("⋯ Thêm") // Sprint 4
+                HomeScreen(
+                    onNavigateToFunds = {
+                        navController.navigate(Screen.Funds.route)
+                    },
+                    onNavigateToSettings = {
+                        navController.navigate(Screen.Settings.route)
+                    }
+                )
             }
 
-            // Nested
+            // ── Funds ──
+            composable(Screen.Funds.route) {
+                FundsScreen(
+                    onFundClick = { fundId ->
+                        navController.navigate(Screen.FundDetail.createRoute(fundId))
+                    }
+                )
+            }
+
+            composable(Screen.FundDetail.route) { _ ->
+                FundDetailScreen(
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
+            // ── Reports (Sprint 5) ──
+            composable(Screen.Reports.route) {
+                PlaceholderScreen("📊 Báo cáo – Sprint 5")
+            }
+
+            // ── Goals (Sprint 4) ──
+            composable(Screen.Goals.route) {
+                PlaceholderScreen("🎯 Mục tiêu – Sprint 4")
+            }
+
+            // ── More (Sprint 4) ──
+            composable(Screen.More.route) {
+                PlaceholderScreen("⋯ Thêm – Sprint 4")
+            }
+
+            // ── Other detail screens ──
             composable(Screen.AddTransaction.route) {
-                PlaceholderScreen("➕ Thêm giao dịch") // Sprint 3
+                PlaceholderScreen("➕ Thêm giao dịch")
             }
-            composable(Screen.FundDetail.route) { backStackEntry ->
-                val fundId = backStackEntry.arguments?.getString("fundId")?.toLongOrNull() ?: return@composable
-                PlaceholderScreen("Quỹ chi tiết #$fundId") // Sprint 3
-            }
-            composable(Screen.Wallets.route) { PlaceholderScreen("Ví") }
-            composable(Screen.Subscriptions.route) { PlaceholderScreen("Subscriptions") }
-            composable(Screen.Calendar.route) { PlaceholderScreen("Lịch") }
-            composable(Screen.Settings.route) { PlaceholderScreen("Cài đặt") }
+            composable(Screen.Wallets.route) { PlaceholderScreen("🏦 Ví – Sprint 4") }
+            composable(Screen.Subscriptions.route) { PlaceholderScreen("🔔 Subscriptions – Sprint 5") }
+            composable(Screen.Calendar.route) { PlaceholderScreen("📅 Lịch – Sprint 6") }
+            composable(Screen.Settings.route) { PlaceholderScreen("⚙️ Cài đặt – Sprint 6") }
         }
     }
 }
