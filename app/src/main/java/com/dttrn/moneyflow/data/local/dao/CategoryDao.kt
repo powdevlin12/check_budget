@@ -6,6 +6,10 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CategoryDao {
+
+    @Query("SELECT COUNT(*) FROM categories")
+    suspend fun getCount(): Int
+
     @Query("SELECT * FROM categories WHERE type IN ('EXPENSE', 'BOTH') ORDER BY isDefault DESC, name ASC")
     fun getExpenseCategories(): Flow<List<CategoryEntity>>
 

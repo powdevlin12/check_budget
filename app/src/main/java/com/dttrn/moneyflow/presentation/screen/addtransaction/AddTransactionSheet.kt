@@ -351,7 +351,7 @@ private fun CategoryGrid(
     Spacer(Modifier.height(6.dp))
     LazyVerticalGrid(
         columns = GridCells.Fixed(5),
-        modifier = Modifier.heightIn(max = 200.dp),
+        modifier = Modifier.heightIn(max = 100.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {

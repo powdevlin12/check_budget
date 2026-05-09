@@ -6,6 +6,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface WalletDao {
+    @Query("SELECT COUNT(*) FROM wallets")
+    suspend fun getCount(): Int
+
     @Query("SELECT * FROM wallets WHERE isActive = 1 ORDER BY sortOrder ASC")
     fun getActiveWallets(): Flow<List<WalletEntity>>
 

@@ -29,7 +29,7 @@ class FundDetailViewModel @Inject constructor(
     private val transactionRepository: ITransactionRepository
 ) : ViewModel() {
 
-    private val fundId: Long = checkNotNull(savedStateHandle["fundId"])
+    private val fundId: Long = checkNotNull(savedStateHandle.get<String>("fundId")).toLong()
 
     private val _uiState = MutableStateFlow(FundDetailUiState())
     val uiState: StateFlow<FundDetailUiState> = _uiState.asStateFlow()

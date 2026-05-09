@@ -16,7 +16,9 @@ class CategoryRepositoryImpl @Inject constructor(
 ) : ICategoryRepository {
 
     override fun getAllCategories(): Flow<List<Category>> =
-        dao.getAllCategories().map { list -> list.map { it.toDomain() } }
+        dao.getAllCategories().map { list ->
+            list.map { it.toDomain() }
+        }
 
     override fun getCategoriesByType(type: CategoryType): Flow<List<Category>> = when (type) {
         CategoryType.EXPENSE -> dao.getExpenseCategories().map { list -> list.map { it.toDomain() } }

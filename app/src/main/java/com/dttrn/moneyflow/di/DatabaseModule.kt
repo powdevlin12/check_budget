@@ -32,9 +32,16 @@ object DatabaseModule {
             .also { db ->
                 // Seed default data on first launch
                 CoroutineScope(Dispatchers.IO).launch {
-                    db.categoryDao().insertAll(DefaultSeedData.defaultCategories)
-                    db.walletDao().insertAll(DefaultSeedData.defaultWallets)
-                    db.userSettingsDao().insertDefaults(DefaultSeedData.defaultSettings)
+                    // Chỉ insert nếu chưa có data
+                    if (db.categoryDao().getCount() == 0) {
+                        db.categoryDao().insertAll(DefaultSeedData.defaultCategories)
+                    }
+                    if (db.walletDao().getCount() == 0) {
+                        db.walletDao().insertAll(DefaultSeedData.defaultWallets)
+                    }
+                    if (db.userSettingsDao().getCount() == 0) {
+                        db.userSettingsDao().insertDefaults(DefaultSeedData.defaultSettings)
+                    }
                 }
             }
     }
