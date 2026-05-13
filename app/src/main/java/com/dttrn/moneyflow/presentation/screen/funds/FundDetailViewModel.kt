@@ -3,8 +3,10 @@ package com.dttrn.moneyflow.presentation.screen.funds
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dttrn.moneyflow.domain.model.Category
 import com.dttrn.moneyflow.domain.model.Transaction
 import com.dttrn.moneyflow.domain.model.BudgetFund
+import com.dttrn.moneyflow.domain.repository.ICategoryRepository
 import com.dttrn.moneyflow.domain.repository.IFundRepository
 import com.dttrn.moneyflow.domain.repository.ITransactionRepository
 import com.dttrn.moneyflow.presentation.screen.home.FundProgress
@@ -18,6 +20,7 @@ import javax.inject.Inject
 data class FundDetailUiState(
     val fundProgress: FundProgress? = null,
     val transactions: List<Transaction> = emptyList(),
+    val categoryMap: Map<Long, Category> = emptyMap(),
     val isLoading: Boolean = true,
     val error: String? = null
 )
@@ -26,7 +29,8 @@ data class FundDetailUiState(
 class FundDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val fundRepository: IFundRepository,
-    private val transactionRepository: ITransactionRepository
+    private val transactionRepository: ITransactionRepository,
+    private val categoryRepository: ICategoryRepository
 ) : ViewModel() {
 
     private val fundId: Long = checkNotNull(savedStateHandle.get<String>("fundId")).toLong()
@@ -38,6 +42,17 @@ class FundDetailViewModel @Inject constructor(
 
     init {
         loadFundDetail()
+        loadCategories()
+    }
+
+    private fun loadCategories() {
+        viewModelScope.launch {
+            categoryRepository.getAllCategories().collect { categories ->
+                _uiState.update { state ->
+                    state.copy(categoryMap = categories.associateBy { it.id })
+                }
+            }
+        }
     }
 
     private fun loadFundDetail() {

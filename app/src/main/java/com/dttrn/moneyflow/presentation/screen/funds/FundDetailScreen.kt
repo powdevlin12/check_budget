@@ -1,5 +1,6 @@
 package com.dttrn.moneyflow.presentation.screen.funds
 
+import android.util.Log
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -24,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dttrn.moneyflow.domain.model.Transaction
+import com.dttrn.moneyflow.domain.model.Category
 import com.dttrn.moneyflow.presentation.screen.home.FundStatusColor
 import com.dttrn.moneyflow.presentation.theme.*
 import java.text.NumberFormat
@@ -136,6 +138,7 @@ fun FundDetailScreen(
                     items(uiState.transactions, key = { it.id }) { transaction ->
                         TransactionRow(
                             transaction = transaction,
+                            categoryMap = uiState.categoryMap,
                             onDelete = { viewModel.deleteTransaction(transaction.id, transaction.amount) }
                         )
                     }
@@ -321,8 +324,10 @@ private fun DetailStatItem(
 @Composable
 private fun TransactionRow(
     transaction: Transaction,
+    categoryMap: Map<Long, Category>,
     onDelete: () -> Unit
 ) {
+    Log.d("Transaction ",transaction.toString())
     var showDeleteDialog by remember { mutableStateOf(false) }
     val dateFormatter = remember { SimpleDateFormat("dd/MM · HH:mm", Locale.getDefault()) }
     val formatter = remember { NumberFormat.getNumberInstance(Locale("vi", "VN")) }
@@ -356,13 +361,24 @@ private fun TransactionRow(
                 Column {
                     Text(
                         text = transaction.note ?: "Giao dịch",
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1
                     )
+                    // Category name
+                    val category = transaction.categoryId?.let { categoryMap[it] }
+                    if (category != null) {
+                        Text(
+                            text = "${category.icon} ${category.name}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
+                            modifier = Modifier.padding(vertical = 6.dp),
+                            maxLines = 1
+                        )
+                    }
                     Text(
                         text = dateFormatter.format(Date(transaction.date)),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

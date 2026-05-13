@@ -22,6 +22,7 @@ import com.dttrn.moneyflow.presentation.screen.onboarding.OnboardingScreen
 import com.dttrn.moneyflow.presentation.screen.reports.ReportsScreen
 import com.dttrn.moneyflow.presentation.screen.settings.SettingsScreen
 import com.dttrn.moneyflow.presentation.screen.subscriptions.SubscriptionsScreen
+import com.dttrn.moneyflow.presentation.screen.categories.CategoriesScreen
 import com.dttrn.moneyflow.presentation.screen.wallet.WalletsScreen
 
 @Composable
@@ -154,7 +155,7 @@ fun MoneyFlowNavHost(
                     onNavigateToWallets = { navController.navigate(Screen.Wallets.route) },
                     onNavigateToSubscriptions = { navController.navigate(Screen.Subscriptions.route) },
                     onNavigateToCalendar = { navController.navigate(Screen.Calendar.route) },
-                    onNavigateToCategories = { navController.navigate(Screen.Settings.route) },
+                    onNavigateToCategories = { navController.navigate(Screen.Categories.route) },
                     onNavigateToRecurring = { navController.navigate(Screen.Settings.route) },
                     onNavigateToSettings = { navController.navigate(Screen.Settings.route) }
                 )
@@ -181,6 +182,9 @@ fun MoneyFlowNavHost(
             }
             composable(Screen.Settings.route) {
                 SettingsScreen(onBack = { navController.popBackStack() })
+            }
+            composable(Screen.Categories.route) {
+                CategoriesScreen(onBack = { navController.popBackStack() })
             }
         }
     }
