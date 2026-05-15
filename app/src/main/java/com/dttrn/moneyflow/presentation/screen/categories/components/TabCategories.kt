@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dttrn.moneyflow.presentation.screen.categories.CategoryFilter
 
 enum class CategoryTypeEnum {
     EXPENSE, INCOME, ALL
@@ -32,29 +33,23 @@ enum class CategoryTypeEnum {
 
 data class CategoryType(
     val title : String,
-    val type: CategoryTypeEnum
+    val type: CategoryFilter
 )
 
 @Composable
-fun TabCategories() {
+fun TabCategories(tabActive : CategoryFilter, onChangeTab:(CategoryFilter) -> Unit) {
     val listType = listOf(
-        CategoryType(title = "Chi tiêu", type = CategoryTypeEnum.EXPENSE),
-        CategoryType(title = "Thu nhập", type = CategoryTypeEnum.INCOME),
-        CategoryType(title = "Tất cả", type = CategoryTypeEnum.ALL),
+        CategoryType(title = "Chi tiêu", type = CategoryFilter.EXPENSE),
+        CategoryType(title = "Thu nhập", type = CategoryFilter.INCOME),
+        CategoryType(title = "Tất cả", type = CategoryFilter.ALL),
     )
 
-    var selectedType by remember { mutableStateOf(CategoryTypeEnum.EXPENSE) }
-
-    fun getColorTextActive(type : CategoryTypeEnum) : Color {
-        return if (selectedType == type) Color(0xFFFFFFFF) else Color(0xFF675DF9)
+    fun getColorTextActive(type : CategoryFilter) : Color {
+        return if (tabActive == type) Color(0xFFFFFFFF) else Color(0xFF675DF9)
     }
 
-    fun getColorBgActive(type : CategoryTypeEnum) : Color {
-        return if (selectedType == type) Color(0xFF675DF9) else Color(0xFFFFFFFF)
-    }
-
-    fun onTypeSelected(type : CategoryTypeEnum) {
-        selectedType = type
+    fun getColorBgActive(type : CategoryFilter) : Color {
+        return if (tabActive == type) Color(0xFF675DF9) else Color(0xFFFFFFFF)
     }
 
     Row(
@@ -62,25 +57,19 @@ fun TabCategories() {
         modifier = Modifier.fillMaxWidth()
     ) {
         listType.forEach {
-            type ->
+            it ->
             Box(modifier = Modifier
                 .weight(1f)
                 .clip(RoundedCornerShape(8.dp))
-                . background(getColorBgActive(type.type))
+                . background(getColorBgActive(it.type))
                 .padding(vertical = 8.dp)
                 .clickable {
                     // Handle the click event here
-                    onTypeSelected(type.type)
+                    onChangeTab(it.type)
                 }
             ) {
-                Text(text = type.title, modifier = Modifier.fillMaxWidth() , style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, color = getColorTextActive(type.type)))
+                Text(text = it.title, modifier = Modifier.fillMaxWidth() , style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, color = getColorTextActive(it.type)))
             }
         }
     }
-}
-
-@Preview(name = "Categories Screen", showBackground = true, backgroundColor = 0xFFFCF8FF)
-@Composable
-fun PreviewTab() {
-    TabCategories()
 }
